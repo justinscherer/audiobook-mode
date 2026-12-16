@@ -224,20 +224,10 @@ function onTryAudiobook() {
             <div class="immersion__feedback-body">
               <span>Enjoying audiobook mode?</span>
               <span class="immersion__feedback-actions">
-                <CdxButton
-                  weight="quiet"
-                  size="small"
-                  aria-label="Yes"
-                  @click="onFeedbackSentiment('up')"
-                >
+                <CdxButton weight="quiet" aria-label="Yes" @click="onFeedbackSentiment('up')">
                   <CdxIcon :icon="thumbUpIcon" />
                 </CdxButton>
-                <CdxButton
-                  weight="quiet"
-                  size="small"
-                  aria-label="No"
-                  @click="onFeedbackSentiment('down')"
-                >
+                <CdxButton weight="quiet" aria-label="No" @click="onFeedbackSentiment('down')">
                   <CdxIcon :icon="thumbDownIcon" />
                 </CdxButton>
               </span>
@@ -330,17 +320,32 @@ function onTryAudiobook() {
   box-shadow: var(--box-shadow-drop-medium);
 }
 
+/* Thumbs sit right after the question, not pushed to the far edge. */
 .immersion__feedback-body {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--spacing-50);
 }
 
+/*
+ * Thumbs are Codex's medium icon-only buttons, the 32px target of the
+ * message's own dismiss button. The negative margins keep them from
+ * stretching the 26px text line and level them with the dismiss button.
+ */
 .immersion__feedback-actions {
   display: flex;
   gap: var(--spacing-25);
-  margin-block: calc(-1 * var(--spacing-25));
+  margin-block: -4px -2px;
+}
+
+/* No status icon: the question and thumbs say enough. */
+.immersion__feedback .cdx-message__icon,
+.immersion__feedback .cdx-message__icon--vue {
+  display: none;
+}
+
+.immersion__feedback .cdx-message__content {
+  margin-left: 0;
 }
 
 /* Sized to the phone column (MobileWrapper's 412px) rather than the viewport. */
