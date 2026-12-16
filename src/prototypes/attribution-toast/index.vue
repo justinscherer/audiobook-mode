@@ -128,6 +128,23 @@ const feedbackDialogOpen = ref(false)
 const feedbackSentiment = ref<'up' | 'down' | null>(null)
 const feedbackText = ref('')
 const feedbackThanksOpen = ref(false)
+
+/*
+ * When the question no longer fits beside the thumbs, flex-wrap drops the
+ * thumbs to their own line; this notices that so the question can switch to
+ * the tighter small line height for its wrapped lines.
+ */
+const feedbackBody = ref<HTMLElement | null>(null)
+const feedbackStacked = ref(false)
+watch(feedbackBody, (body, _, onCleanup) => {
+  if (!body) return
+  const [question, actions] = body.children as unknown as [HTMLElement, HTMLElement]
+  const observer = new ResizeObserver(() => {
+    feedbackStacked.value = actions.offsetTop > question.offsetTop
+  })
+  observer.observe(body)
+  onCleanup(() => observer.disconnect())
+})
 let feedbackAsked = false
 let listenedSeconds = 0
 let listenTimer: ReturnType<typeof setInterval> | undefined
@@ -235,8 +252,12 @@ function onTryAudiobook() {
             fade-in
             @user-dismissed="feedbackNoticeOpen = false"
           >
-            <div class="immersion__feedback-body">
-              <span>Enjoying audiobook mode?</span>
+            <div
+              ref="feedbackBody"
+              class="immersion__feedback-body"
+              :class="{ 'immersion__feedback-body--stacked': feedbackStacked }"
+            >
+              <span class="immersion__feedback-question">Enjoying audiobook mode?</span>
               <span class="immersion__feedback-actions">
                 <CdxButton weight="quiet" aria-label="Yes" @click="onFeedbackSentiment('up')">
                   <CdxIcon :icon="thumbUpIcon" />
@@ -352,11 +373,20 @@ function onTryAudiobook() {
   box-shadow: var(--box-shadow-drop-medium);
 }
 
-/* Thumbs sit right after the question, not pushed to the far edge. */
+/*
+ * Thumbs sit right after the question. A longer question wraps against the
+ * dismiss button (the message reserves room for it) and the thumbs move to a
+ * line of their own below it.
+ */
 .immersion__feedback-body {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-50);
+}
+
+.immersion__feedback-body--stacked .immersion__feedback-question {
+  line-height: var(--line-height-small);
 }
 
 /*
@@ -368,6 +398,12 @@ function onTryAudiobook() {
   display: flex;
   gap: var(--spacing-25);
   margin-block: -4px -2px;
+}
+
+/* On their own line: first icon lines up with the question's first letter. */
+.immersion__feedback-body--stacked .immersion__feedback-actions {
+  margin-block: 0 calc(-1 * var(--spacing-25));
+  margin-inline-start: -6px;
 }
 
 /* No status icon: the question and thumbs say enough. */
