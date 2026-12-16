@@ -121,6 +121,7 @@ const feedbackNoticeOpen = ref(false)
 const feedbackDialogOpen = ref(false)
 const feedbackSentiment = ref<'up' | 'down' | null>(null)
 const feedbackText = ref('')
+const feedbackThanksOpen = ref(false)
 let feedbackAsked = false
 let listenedSeconds = 0
 let listenTimer: ReturnType<typeof setInterval> | undefined
@@ -154,6 +155,7 @@ function onFeedbackSubmit() {
   })
   feedbackDialogOpen.value = false
   feedbackText.value = ''
+  feedbackThanksOpen.value = true
 }
 
 function onTryAudiobook() {
@@ -196,8 +198,24 @@ function onTryAudiobook() {
         @close="playback.stop"
         @update:rate="playback.setRate"
       >
-        <template v-if="feedbackNoticeOpen" #above>
+        <template v-if="feedbackNoticeOpen || feedbackThanksOpen" #above>
+          <!--
+            Toast-styled message rather than CdxToast: ArticleHeader mounts a
+            CdxToastContainer, which takes every CdxToast and pins it to the
+            viewport bottom, over the transport bar and wider than the column.
+          -->
           <CdxMessage
+            v-if="feedbackThanksOpen"
+            class="immersion__thanks"
+            type="success"
+            fade-in
+            auto-dismiss
+            @auto-dismissed="feedbackThanksOpen = false"
+          >
+            Thank you for your feedback.
+          </CdxMessage>
+          <CdxMessage
+            v-else
             class="immersion__feedback"
             allow-user-dismiss
             fade-in
@@ -326,6 +344,13 @@ function onTryAudiobook() {
 }
 
 /* Sized to the phone column (MobileWrapper's 412px) rather than the viewport. */
+/* Codex's toast shadow (.cdx-toast__message). */
+.immersion__thanks.cdx-message {
+  box-shadow:
+    0 4px 8px 0 var(--box-shadow-color-alpha-base),
+    0 0 16px 0 var(--box-shadow-color-alpha-base);
+}
+
 .immersion__feedback-dialog.cdx-dialog {
   max-width: calc(412px - 2 * var(--spacing-100));
 }

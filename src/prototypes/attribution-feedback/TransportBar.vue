@@ -69,12 +69,12 @@ const selectedSpeed = computed({
         ref="aboutAnchor"
         class="transport__about transport__neutral"
         weight="quiet"
-        size="small"
+        size="large"
         aria-label="About this audio"
         :aria-expanded="aboutOpen"
         @click="aboutOpen = !aboutOpen"
       >
-        <CdxIcon :icon="cdxIconInfo" />
+        <CdxIcon :icon="cdxIconInfo" size="small" />
       </CdxButton>
       <div
         class="transport__progress transport__progress--buffered"
@@ -169,23 +169,30 @@ const selectedSpeed = computed({
       />
     </CdxPopover>
 
-    <CdxPopover
-      v-model:open="aboutOpen"
-      :anchor="aboutAnchor"
-      placement="top-end"
-      render-in-place
-      use-close-button
-      class="transport__about-popover"
-    >
-      Audio
-      <a
-        href="https://www.mediawiki.org/wiki/Readers/Listening_to_Wikipedia/Model"
-        target="_blank"
-        rel="noopener"
-        >generated automatically</a
+    <!--
+      Rendered in place so Codex keeps it inside the phone column, but in a
+      zero-height layer: as direct children of the bar, the popover's nodes
+      took part in its layout and pushed it taller when opened.
+    -->
+    <div class="transport__layer">
+      <CdxPopover
+        v-model:open="aboutOpen"
+        :anchor="aboutAnchor"
+        placement="top-end"
+        render-in-place
+        use-close-button
+        class="transport__about-popover"
       >
-      from the latest version of the Wikipedia article.
-    </CdxPopover>
+        Audio
+        <a
+          href="https://www.mediawiki.org/wiki/Readers/Listening_to_Wikipedia/Model"
+          target="_blank"
+          rel="noopener"
+          >generated automatically</a
+        >
+        from the latest version of the Wikipedia article.
+      </CdxPopover>
+    </div>
   </div>
 </template>
 
@@ -196,8 +203,7 @@ const selectedSpeed = computed({
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-50);
-  padding-block: var(--spacing-35);
+  padding-bottom: var(--spacing-35);
   background-color: var(--background-color-interactive);
   border-top: var(--border-width-base) solid var(--border-color-muted);
 }
@@ -207,7 +213,7 @@ const selectedSpeed = computed({
   display: flex;
   align-items: center;
   gap: var(--spacing-35);
-  padding: 0 var(--spacing-75) var(--spacing-25);
+  padding-inline-start: var(--spacing-75);
   border-bottom: var(--border-width-base) solid var(--border-color-subtle);
 }
 
@@ -219,11 +225,22 @@ const selectedSpeed = computed({
   left: var(--spacing-75);
 }
 
-/* Pinned to the row's right corner; negative margin keeps the row's height. */
+/*
+ * A 44px touch target (Codex --min-size-interactive-touch, the size of the
+ * close button below it) flush with the bar's right edge, so the two line up.
+ * It sets the section row's height.
+ */
 .transport__about.cdx-button {
   flex-shrink: 0;
-  margin-block: calc(-1 * var(--spacing-25));
   margin-inline-start: auto;
+}
+
+.transport__layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
 }
 
 .transport__section-icon {
